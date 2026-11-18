@@ -147,14 +147,15 @@ static inline unsigned int irq_from_level_2(unsigned int irq)
 static inline unsigned int irq_to_level_2(unsigned int irq)
 {
 	_z_irq_t z_irq = {
-		.bits = {
-			.l1 = 0,
-			.l2 = irq + 1,
-#ifdef CONFIG_3RD_LEVEL_INTERRUPTS
-			.l3 = 0,
-#endif /* CONFIG_3RD_LEVEL_INTERRUPTS */
-		},
+		.irq = 0,
 	};
+
+	/* Zero the whole word first: a designated .bits initializer leaves the bit-field
+	 * padding (above the level bits) unspecified, and z_irq.irq returns it as well. */
+	z_irq.bits.l2 = irq + 1;
+#ifdef CONFIG_3RD_LEVEL_INTERRUPTS
+	z_irq.bits.l3 = 0;
+#endif /* CONFIG_3RD_LEVEL_INTERRUPTS */
 
 	return z_irq.irq;
 }
@@ -224,12 +225,11 @@ static inline unsigned int irq_from_level_3(unsigned int irq)
 static inline unsigned int irq_to_level_3(unsigned int irq)
 {
 	_z_irq_t z_irq = {
-		.bits = {
-			.l1 = 0,
-			.l2 = 0,
-			.l3 = irq + 1,
-		},
+		.irq = 0,
 	};
+
+	/* Zero the whole word first: see irq_to_level_2() for why the padding matters. */
+	z_irq.bits.l3 = irq + 1;
 
 	return z_irq.irq;
 }
