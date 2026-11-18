@@ -50,7 +50,14 @@ void __gcov_exit(void)
  */
 static inline void print_u8(uint8_t v)
 {
-	printk("%02x", v);
+	static const char hex_digits[] = "0123456789abcdef";
+
+	/*
+	 * Print both nibbles explicitly. "%02x" is not reliable under CBPRINTF_NANO /
+	 * CBPRINTF_REDUCED_INTEGRAL: the zero padding is dropped, so every byte below 0x10
+	 * prints one digit and the dump stream loses alignment.
+	 */
+	printk("%c%c", hex_digits[v >> 4], hex_digits[v & 0xf]);
 }
 
 /**
