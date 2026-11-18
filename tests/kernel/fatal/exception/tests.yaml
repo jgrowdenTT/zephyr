@@ -54,6 +54,9 @@ tests:
       - mps2/an385
   kernel.common.stack_sentinel:
     extra_args: CONF_FILE=sentinel.conf
+    # sentinel.conf sets CONFIG_COVERAGE=n, but twister's --enable-coverage appends
+    # CONFIG_COVERAGE=y after it. The second overflow this test does not expect then fails it.
+    filter: not CONFIG_COVERAGE
     tags: kernel
     integration_platforms:
       - qemu_x86
