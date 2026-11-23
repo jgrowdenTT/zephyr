@@ -63,8 +63,15 @@ config COVERAGE_GCOV_HEAP_SIZE
 
 if COVERAGE_GCOV
 
+config COVERAGE_HANDOFF_PLATFORM
+	bool
+	help
+	  Selected by a platform that implements coverage_transport_send(). It makes
+	  COVERAGE_DUMP_HANDOFF the default dump method.
+
 choice COVERAGE_DUMP_METHOD
 	prompt "Method to dump coverage data"
+	default COVERAGE_DUMP_HANDOFF if COVERAGE_HANDOFF_PLATFORM
 	default COVERAGE_DUMP
 
 config COVERAGE_DUMP
@@ -77,6 +84,14 @@ config COVERAGE_SEMIHOST
 	depends on SEMIHOST
 	help
 	  Use semihosting to write coverage data to a file on the host.
+
+config COVERAGE_DUMP_HANDOFF
+	bool "Hand each file's data to a platform transport"
+	help
+	  Print each file's start marker on the console and pass its gcov buffer to
+	  coverage_transport_send(), which the platform implements. A platform can
+	  use this to move the data over a shared-memory mailbox instead of hex
+	  over the console.
 
 endchoice
 

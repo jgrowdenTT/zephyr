@@ -15,11 +15,11 @@ extern void sys_arch_reboot(int type);
 
 FUNC_NORETURN void sys_reboot(int type)
 {
-#ifdef CONFIG_COVERAGE_DUMP
+#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
 	gcov_coverage_dump();
 #elif defined(CONFIG_COVERAGE_SEMIHOST)
 	gcov_coverage_semihost();
-#endif /* CONFIG_COVERAGE_DUMP */
+#endif /* CONFIG_COVERAGE_DUMP || CONFIG_COVERAGE_DUMP_HANDOFF */
 
 	(void)irq_lock();
 

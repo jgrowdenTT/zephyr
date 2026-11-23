@@ -12,6 +12,7 @@
 #include <zephyr/posix/fnmatch.h>
 #include "coverage.h"
 #include <zephyr/arch/common/semihost.h>
+#include <zephyr/coverage/gcov_transport.h>
 #include <sys/types.h>
 
 K_HEAP_DEFINE(gcov_heap, CONFIG_COVERAGE_GCOV_HEAP_SIZE);
@@ -289,7 +290,7 @@ void gcov_reset_all_counts(void)
 #endif
 }
 
-#ifdef CONFIG_COVERAGE_DUMP
+#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
 void dump_on_console_start(const char *filename)
 {
 	printk("\n%c", FILE_START_INDICATOR);
@@ -350,7 +351,15 @@ void gcov_coverage_dump(void)
 			goto coverage_dump_end;
 		}
 
+#ifdef CONFIG_COVERAGE_DUMP_HANDOFF
+		if (coverage_transport_send(gcov_list->filename, buffer, size) != 0) {
+			printk("\nGCOV transport send failed\n");
+			k_heap_free(&gcov_heap, buffer);
+			goto coverage_dump_end;
+		}
+#else
 		dump_on_console_data(buffer, size);
+#endif
 
 		k_heap_free(&gcov_heap, buffer);
 file_dump_end:

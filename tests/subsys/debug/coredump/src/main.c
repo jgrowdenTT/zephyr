@@ -8,7 +8,7 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/debug/coredump.h>
 
-#ifdef CONFIG_COVERAGE_DUMP
+#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
 #include <zephyr/debug/gcov.h>
 #endif
 
@@ -21,7 +21,7 @@ void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *pEsf)
 
 	printk("%s is expected; reason = %u; halting ...\n", __func__, reason);
 
-#ifdef CONFIG_COVERAGE_DUMP
+#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
 	gcov_coverage_dump();  /* LCOV_EXCL_LINE */
 #endif
 	k_fatal_halt(reason);

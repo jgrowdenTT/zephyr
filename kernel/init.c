@@ -351,12 +351,12 @@ static void bg_thread_main(void *unused1, void *unused2, void *unused3)
 	/* Mark non-essential since main() has no more work to do */
 	z_thread_essential_clear(&z_main_thread);
 
-#ifdef CONFIG_COVERAGE_DUMP
+#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
 	/* Dump coverage data once the main() has exited. */
 	gcov_coverage_dump();
 #elif defined(CONFIG_COVERAGE_SEMIHOST)
 	gcov_coverage_semihost();
-#endif /* CONFIG_COVERAGE_DUMP */
+#endif /* CONFIG_COVERAGE_DUMP || CONFIG_COVERAGE_DUMP_HANDOFF */
 } /* LCOV_EXCL_LINE ... because we just dumped final coverage data */
 
 #if defined(CONFIG_MULTITHREADING)
