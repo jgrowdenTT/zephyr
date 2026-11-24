@@ -8,7 +8,6 @@
 #include <zephyr/arch/cpu.h>
 
 #define NUM_THREADS 20
-/* Per-thread stack size. Coverage builds peak at about 1.2 KB on the busiest thread. */
 #define STACK_SIZE (2048)
 
 K_THREAD_STACK_ARRAY_DEFINE(tstacks, NUM_THREADS, STACK_SIZE);
