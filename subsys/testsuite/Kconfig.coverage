@@ -69,15 +69,15 @@ config COVERAGE_HANDOFF_PLATFORM
 	  Selected by a platform that implements coverage_transport_send(). It makes
 	  COVERAGE_DUMP_HANDOFF the default dump method.
 
-choice COVERAGE_DUMP_METHOD
-	prompt "Method to dump coverage data"
-	default COVERAGE_DUMP_HANDOFF if COVERAGE_HANDOFF_PLATFORM
-	default COVERAGE_DUMP
-
+# COVERAGE_DUMP is the exit path: every dump, including the handoff, goes through it. The handoff
+# option only changes how each file's data is sent, so it selects COVERAGE_DUMP. Code that
+# only needs "dump on exit" checks CONFIG_COVERAGE_DUMP alone.
 config COVERAGE_DUMP
 	bool "Dump coverage data to console on exit"
+	default y if !COVERAGE_SEMIHOST
 	help
-	  Dump collected coverage information to console on exit.
+	  Dump collected coverage information on exit. Selected by
+	  COVERAGE_DUMP_HANDOFF, which sends the data through a platform transport.
 
 config COVERAGE_SEMIHOST
 	bool "Use semihosting to write coverage data"
@@ -87,13 +87,13 @@ config COVERAGE_SEMIHOST
 
 config COVERAGE_DUMP_HANDOFF
 	bool "Hand each file's data to a platform transport"
+	default y if COVERAGE_HANDOFF_PLATFORM
+	select COVERAGE_DUMP
 	help
 	  Print each file's start marker on the console and pass its gcov buffer to
 	  coverage_transport_send(), which the platform implements. A platform can
 	  use this to move the data over a shared-memory mailbox instead of hex
 	  over the console.
-
-endchoice
 
 endif # COVERAGE_GCOV
 

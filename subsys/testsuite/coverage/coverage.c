@@ -290,7 +290,7 @@ void gcov_reset_all_counts(void)
 #endif
 }
 
-#if defined(CONFIG_COVERAGE_DUMP) || defined(CONFIG_COVERAGE_DUMP_HANDOFF)
+#if defined(CONFIG_COVERAGE_DUMP)
 void dump_on_console_start(const char *filename)
 {
 	printk("\n%c", FILE_START_INDICATOR);
