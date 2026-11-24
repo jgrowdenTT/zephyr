@@ -6,6 +6,7 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/debug/gcov.h>
 #include <ksched.h>
 
 static volatile int expected_reason = -1;
@@ -30,6 +31,11 @@ void k_sys_fatal_error_handler(unsigned int reason, const struct arch_esf *pEsf)
 	}
 
 	printk("Fatal error expected as part of test case.\n");
+
+#if defined(CONFIG_COVERAGE_DUMP)
+	/* The oops aborts main(), so kernel init never reaches its coverage dump. Dump it here. */
+	gcov_coverage_dump();
+#endif /* CONFIG_COVERAGE_DUMP */
 
 	expected_reason = -1;
 }
