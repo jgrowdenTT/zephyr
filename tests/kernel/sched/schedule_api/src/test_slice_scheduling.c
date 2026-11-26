@@ -35,6 +35,16 @@ BUILD_ASSERT(NUM_THREAD <= MAX_NUM_THREAD);
 
 #define PERTHREAD_SLICE_TICKS 64
 
+/* Coverage instrumentation makes the first per-thread slice land one tick later: measured on
+ * MMK, 65 ticks without coverage and 66 with it. Allow one more tick under coverage so the
+ * check still bounds the slice, rather than skipping it as the reset test does.
+ */
+#ifdef CONFIG_COVERAGE_GCOV
+#define PERTHREAD_SLICE_MAX_TICKS (PERTHREAD_SLICE_TICKS + 2)
+#else
+#define PERTHREAD_SLICE_MAX_TICKS (PERTHREAD_SLICE_TICKS + 1)
+#endif
+
 static struct k_thread t[NUM_THREAD];
 
 static K_SEM_DEFINE(sema1, 0, NUM_THREAD);
@@ -100,7 +110,7 @@ static void slice_expired(struct k_thread *thread, void *data)
 	 * the next one due to z_add_timeout()'s "+1" round-up.
 	 */
 	zassert_between_inclusive(dt, PERTHREAD_SLICE_TICKS,
-				  PERTHREAD_SLICE_TICKS + 1,
+				  PERTHREAD_SLICE_MAX_TICKS,
 				  "slice expired at dt=%u, expected ~%u",
 				  dt, PERTHREAD_SLICE_TICKS);
 
