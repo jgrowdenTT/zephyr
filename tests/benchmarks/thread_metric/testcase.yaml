@@ -4,8 +4,6 @@ common:
   tags:
     - kernel
     - benchmark
-  # These loop forever and never reach the coverage dump on exit, so a coverage build waits out the timeout.
-  filter: not CONFIG_COVERAGE
   # Native platforms excluded as they are not relevant: These benchmarks run some kernel primitives
   # in a loop during a predefined time counting how many times they execute. But in the POSIX arch,
   # time does not pass while the CPU executes. So the benchmark just appears as if hung.
