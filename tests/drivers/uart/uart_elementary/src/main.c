@@ -133,8 +133,12 @@ static void interrupt_driven_uart_callback_aux_uart(const struct device *dev, vo
 }
 #endif /* CONFIG_DUAL_UART_TEST */
 
-/*
- * Test UART proper configuration call
+/**
+ * @brief A valid UART configuration is accepted and read back unchanged.
+ * @details Configures UART0 with 8N1, RTS/CTS flow control, then reads the configuration back with
+ * uart_config_get(). Each field read back (baudrate, parity, stop bits, data bits, flow control)
+ * must match what was set.
+ * @ingroup t_uart_elementary
  */
 ZTEST(uart_elementary, test_uart_proper_configuration)
 {
@@ -175,8 +179,11 @@ ZTEST(uart_elementary, test_uart_proper_configuration)
 		      test_uart_config.flow_ctrl, test_expected_uart_config.flow_ctrl);
 }
 
-/*
- * Test UART improper configuration call
+/**
+ * @brief An invalid UART parity value is rejected.
+ * @details Passes parity = 7, which is not a valid parity value, to uart_configure() and expects a
+ * non-zero error return.
+ * @ingroup t_uart_elementary
  */
 ZTEST(uart_elementary, test_uart_improper_configuration)
 {
@@ -197,8 +204,13 @@ ZTEST(uart_elementary, test_uart_improper_configuration)
 }
 
 #if !defined(CONFIG_DUAL_UART_TEST)
-/*
- * Test UART basic interrupt based transmission (with loopback)
+/**
+ * @brief Interrupt-driven TX and RX work over a loopback on a single UART.
+ * @details Configures UART0 with odd parity, 8N1 and RTS/CTS, and installs the interrupt callback
+ * with a receive buffer as user data. Enables error, RX and TX interrupts and waits for the
+ * pattern to be sent and looped back. The receive buffer must match the transmitted pattern
+ * byte for byte.
+ * @ingroup t_uart_elementary
  */
 ZTEST(uart_elementary, test_uart_basic_transmission)
 {
@@ -333,8 +345,14 @@ ZTEST(uart_elementary, test_uart_pm_light_sleep)
 }
 #endif /* CONFIG_PM */
 #else
-/*
- * Test UART interrupt based transmission between two ports
+/**
+ * @brief Interrupt-driven TX and RX work between two cross-connected UARTs.
+ * @details Configures UART0 and UART1 with even parity, 2 stop bits and no flow control, and
+ * installs a callback with a receive buffer on each. Enables error, RX and TX interrupts on both
+ * and waits for the transfer. Each receive buffer must match the pattern byte for byte. With
+ * CONFIG_SETUP_MISMATCH_TEST, UART1 is set to a different baudrate, and the test instead expects
+ * a configuration mismatch error to be counted.
+ * @ingroup t_uart_elementary
  */
 ZTEST(uart_elementary, test_uart_dual_port_transmission)
 {
