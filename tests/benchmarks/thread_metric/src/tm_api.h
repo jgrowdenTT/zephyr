@@ -72,6 +72,17 @@ extern "C" {
 #endif
 
 /*
+ * The report loops run forever, so main() never returns and the coverage dump on exit never runs.
+ * Under coverage, stop after three periods: the console harness needs three measurements anyway,
+ * and returning from main() lets the dump run.
+ */
+#ifdef CONFIG_COVERAGE_DUMP
+#define TM_REPORT_LOOP for (int tm_period = 0; tm_period < 3; tm_period++)
+#else
+#define TM_REPORT_LOOP while (1)
+#endif
+
+/*
  * Define RTOS Neutral APIs. RTOS vendors should fill in the guts of the following
  * API. Once this is done the Thread-Metric tests can be successfully run.
  */
