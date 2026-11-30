@@ -104,7 +104,12 @@ static void job_fn(void *p1, void *p2, void *p3)
 	if (k_timer_cleanup(&req->deadline) != 0) {
 		printk("job %u: timer still in use\n", req->id);
 	}
-	k_free(req); /* the embedded objects stop being reported here */
+	/* Unlink the embedded objects first: the object-core registry keeps
+	 * pointers to them, and they live in the memory k_free() returns.
+	 */
+	k_obj_core_unlink(K_OBJ_CORE(&req->done));
+	k_obj_core_unlink(K_OBJ_CORE(&req->lock));
+	k_free(req);
 	atomic_inc(&jobs_finished);
 }
 
@@ -171,8 +176,8 @@ static void sensor_fn(void *p1, void *p2, void *p3)
 	}
 }
 
-K_THREAD_DEFINE(dispatcher, 1024, dispatcher_fn, NULL, NULL, NULL, 6, 0, 0);
-K_THREAD_DEFINE(sensor, 1024, sensor_fn, NULL, NULL, NULL, 4, 0, 0);
+K_THREAD_DEFINE(dispatcher, 2048, dispatcher_fn, NULL, NULL, NULL, 6, 0, 0);
+K_THREAD_DEFINE(sensor, 2048, sensor_fn, NULL, NULL, NULL, 4, 0, 0);
 
 /* Monitor */
 
