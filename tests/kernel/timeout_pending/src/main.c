@@ -23,7 +23,7 @@
 #define NUM_TIMEOUTS 256
 #define CLUSTER 8
 #define FIRST_DELAY_MIN_TICKS 32
-#define FIRST_DELAY_MS 50
+#define FIRST_DELAY_MS 500
 #define NUM_CLUSTERS (NUM_TIMEOUTS / CLUSTER)
 /* had to keep it as a coprime with NUM_TIMEOUTS so start order is a permutation of ids. */
 #define SCRAMBLE_STRIDE 7

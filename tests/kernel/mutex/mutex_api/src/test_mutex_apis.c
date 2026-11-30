@@ -413,8 +413,12 @@ ZTEST_USER(mutex_api, test_mutex_recursive)
 
 	zassert_true(k_mutex_unlock(&tmutex) == 0, "fail to unlock");
 
-	/* Give thread_waiter a chance to get the mutex */
-	k_sleep(K_MSEC(1));
+	/* Give thread_waiter a chance to get the mutex. Poll for it rather than sleeping a fixed
+	 * time: with coverage instrumentation the waiter can take more than one tick to run.
+	 */
+	for (int i = 0; i < 100 && thread_ret != TC_PASS; i++) {
+		k_sleep(K_MSEC(1));
+	}
 
 	/**TESTPOINT: waiter thread got the mutex */
 	zassert_true(thread_ret == TC_PASS,

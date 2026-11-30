@@ -19,7 +19,12 @@
 
 #define DELAY_MS 100
 #define DELAY_TIMEOUT K_MSEC(DELAY_MS)
-#define DELAY_TOLERANCE_TICKS (IS_ENABLED(CONFIG_BOARD_QEMU_CORTEX_A9) ? 10U : 1U)
+/* Coverage instrumentation adds about one tick of dispatch latency to the work queue path:
+ * measured on MMK, the delayed handler ran 102 ms after scheduling against a 101 ms bound.
+ */
+#define DELAY_TOLERANCE_TICKS                                                                      \
+	(IS_ENABLED(CONFIG_BOARD_QEMU_CORTEX_A9) ? 10U :                                           \
+	 IS_ENABLED(CONFIG_COVERAGE_GCOV) ? 2U : 1U)
 
 static uint32_t delay_max_ms(void)
 {
