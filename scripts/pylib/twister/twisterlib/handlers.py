@@ -81,9 +81,14 @@ def terminate_process(proc):
                 os.kill(child.pid, signal.SIGTERM)
 
     if children:
-        _, alive = psutil.wait_procs(children, timeout=5, callback=None)
+        try:
+            _, alive = psutil.wait_procs(children, timeout=5, callback=None)
+        except OSError:
+            # psutil cannot wait on a child (pidfd_open rejected its PID, EINVAL).
+            # Fall back to killing every child rather than failing the test's teardown.
+            alive = children
         for p in alive:
-            with contextlib.suppress(psutil.NoSuchProcess, psutil.AccessDenied):
+            with contextlib.suppress(psutil.NoSuchProcess, psutil.AccessDenied, OSError):
                 p.kill()
 
     proc.terminate()
@@ -550,7 +555,15 @@ class DeviceHandler(Handler):
                             logger.debug(f"DEVICE: {sl}")
                             harness.handle(sl)
 
-                if harness.status != TwisterStatus.NONE and not harness.capture_coverage:
+                if harness.fault and harness.status == TwisterStatus.NONE:
+                    # An unexpected fatal error halts the image and no end marker follows.
+                    # Record the failure now instead of waiting out the test timeout.
+                    harness.status = TwisterStatus.FAIL
+                    harness.reason = FAULT_REASON
+
+                # A fault ends the run even with coverage capture on: the halted image never
+                # dumps coverage, so waiting for it only delays the failure.
+                if harness.fault or (harness.status != TwisterStatus.NONE and not harness.capture_coverage):
                     ser.close()
                     break
 
